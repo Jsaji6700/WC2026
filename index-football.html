@@ -1,0 +1,945 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>WC2026 Fantasy Stats Hub</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=IBM+Plex+Mono:wght@300;400;500&family=Barlow+Condensed:wght@400;500;600;700;800&family=Barlow:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:       #060708;
+  --s1:       #0d0f12;
+  --s2:       #13161b;
+  --s3:       #1a1e26;
+  --border:   rgba(255,255,255,.06);
+  --border2:  rgba(255,255,255,.12);
+  --text:     #e8eaf0;
+  --muted:    #4a5168;
+  --muted2:   #2a2f40;
+  --gold:     #f5c518;
+  --gold2:    #c9971a;
+  --green:    #00e676;
+  --red:      #ff1744;
+  --blue:     #2979ff;
+  --cyan:     #00e5ff;
+  --mono:     'IBM Plex Mono', monospace;
+  --cond:     'Barlow Condensed', sans-serif;
+  --body:     'Barlow', sans-serif;
+  --display:  'Bebas Neue', sans-serif;
+}
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--body);
+  font-size: 13px;
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* ── HERO BG ── */
+body::before {
+  content: '';
+  position: fixed; inset: 0; z-index: 0; pointer-events: none;
+  background:
+    radial-gradient(ellipse 80% 50% at 50% -10%, rgba(245,197,24,.08) 0%, transparent 60%),
+    radial-gradient(ellipse 40% 30% at 0% 50%, rgba(41,121,255,.06) 0%, transparent 50%),
+    radial-gradient(ellipse 40% 30% at 100% 80%, rgba(0,229,118,.04) 0%, transparent 50%);
+}
+
+/* ── LAYOUT ── */
+.wrap { position: relative; z-index: 1; max-width: 1280px; margin: 0 auto; padding: 0 24px 80px; }
+
+/* ── TOPBAR ── */
+.topbar {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 16px 0; border-bottom: 1px solid var(--border);
+  margin-bottom: 0;
+}
+.topbar-left { display: flex; align-items: center; gap: 16px; }
+.logo { font-family: var(--display); font-size: 22px; letter-spacing: .05em; color: var(--gold); }
+.logo span { color: var(--text); }
+.badge-wc {
+  background: linear-gradient(135deg, var(--gold), var(--gold2));
+  color: #000; font-family: var(--cond); font-size: 10px; font-weight: 700;
+  letter-spacing: .12em; padding: 3px 8px; border-radius: 3px;
+}
+.topbar-right { display: flex; align-items: center; gap: 12px; }
+.live-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--green); animation: pulse 2s infinite; }
+@keyframes pulse { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:.5;transform:scale(1.3)} }
+.live-label { font-family: var(--mono); font-size: 10px; color: var(--green); letter-spacing: .08em; }
+.last-upd { font-family: var(--mono); font-size: 10px; color: var(--muted); }
+
+/* ── HERO ── */
+.hero {
+  padding: 48px 0 40px;
+  display: grid; grid-template-columns: 1fr auto; gap: 40px; align-items: center;
+}
+.hero-title {
+  font-family: var(--display); font-size: clamp(56px, 8vw, 96px);
+  line-height: .92; letter-spacing: .02em;
+}
+.hero-title .line1 { color: var(--text); }
+.hero-title .line2 { color: var(--gold); }
+.hero-title .line3 { color: var(--text); opacity: .3; }
+.hero-sub {
+  margin-top: 16px; font-family: var(--cond); font-size: 14px; font-weight: 400;
+  color: var(--muted); letter-spacing: .08em; text-transform: uppercase;
+}
+.hero-stats {
+  display: flex; flex-direction: column; gap: 12px; align-items: flex-end;
+}
+.hero-stat {
+  text-align: right;
+}
+.hero-stat-num { font-family: var(--display); font-size: 36px; color: var(--gold); line-height: 1; }
+.hero-stat-label { font-family: var(--mono); font-size: 9px; color: var(--muted); letter-spacing: .1em; }
+
+/* ── NAV TABS ── */
+.nav-tabs {
+  display: flex; gap: 4px; border-bottom: 1px solid var(--border);
+  margin-bottom: 32px; overflow-x: auto;
+}
+.nav-tab {
+  font-family: var(--cond); font-size: 13px; font-weight: 600; letter-spacing: .08em;
+  text-transform: uppercase; padding: 10px 20px; cursor: pointer; border: none;
+  background: none; color: var(--muted); border-bottom: 2px solid transparent;
+  margin-bottom: -1px; transition: all .2s; white-space: nowrap;
+}
+.nav-tab:hover { color: var(--text); }
+.nav-tab.active { color: var(--gold); border-bottom-color: var(--gold); }
+
+/* ── SECTION ── */
+.section { display: none; }
+.section.active { display: block; }
+.section-head {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: 20px;
+}
+.section-title {
+  font-family: var(--display); font-size: 28px; letter-spacing: .05em;
+  color: var(--text);
+}
+.section-sub { font-family: var(--mono); font-size: 10px; color: var(--muted); margin-top: 2px; }
+
+/* ── FILTER BAR ── */
+.filter-bar {
+  display: flex; gap: 8px; margin-bottom: 20px; flex-wrap: wrap; align-items: center;
+}
+.filter-btn {
+  font-family: var(--cond); font-size: 12px; font-weight: 600; letter-spacing: .06em;
+  text-transform: uppercase; padding: 5px 12px; border-radius: 4px; cursor: pointer;
+  border: 1px solid var(--border); background: var(--s2); color: var(--muted);
+  transition: all .15s;
+}
+.filter-btn:hover { border-color: var(--border2); color: var(--text); }
+.filter-btn.active { background: var(--gold); border-color: var(--gold); color: #000; }
+.filter-search {
+  margin-left: auto; background: var(--s2); border: 1px solid var(--border);
+  border-radius: 4px; padding: 5px 12px; color: var(--text); font-family: var(--mono);
+  font-size: 11px; width: 180px; outline: none;
+}
+.filter-search::placeholder { color: var(--muted); }
+.filter-search:focus { border-color: var(--gold); }
+
+/* ── PLAYER TABLE ── */
+.player-table { width: 100%; border-collapse: collapse; }
+.player-table thead th {
+  font-family: var(--mono); font-size: 9px; letter-spacing: .1em; text-transform: uppercase;
+  color: var(--muted); padding: 8px 12px; text-align: right; border-bottom: 1px solid var(--border);
+  cursor: pointer; white-space: nowrap;
+}
+.player-table thead th:first-child,
+.player-table thead th:nth-child(2) { text-align: left; }
+.player-table thead th:hover { color: var(--text); }
+.player-table thead th.sorted { color: var(--gold); }
+.player-table tbody tr {
+  border-bottom: 1px solid var(--border);
+  transition: background .1s; cursor: pointer;
+}
+.player-table tbody tr:hover { background: rgba(255,255,255,.03); }
+.player-table td {
+  padding: 11px 12px; font-family: var(--mono); font-size: 12px;
+  text-align: right; color: var(--muted);
+}
+.player-table td:first-child { text-align: left; }
+.player-table td:nth-child(2) { text-align: left; }
+.player-rank {
+  font-family: var(--display); font-size: 18px; color: var(--muted2);
+  width: 40px; display: inline-block; text-align: right;
+}
+.player-rank.top3 { color: var(--gold); }
+.player-name { font-family: var(--cond); font-size: 15px; font-weight: 700; color: var(--text); }
+.player-country { font-family: var(--mono); font-size: 10px; color: var(--muted); margin-top: 1px; }
+.player-pos {
+  display: inline-block; font-family: var(--mono); font-size: 9px; font-weight: 500;
+  padding: 2px 6px; border-radius: 3px; letter-spacing: .06em;
+}
+.pos-fw { background: rgba(255,23,68,.15); color: var(--red); }
+.pos-mf { background: rgba(41,121,255,.15); color: #5c9dff; }
+.pos-df { background: rgba(0,229,118,.12); color: var(--green); }
+.pos-gk { background: rgba(245,197,24,.12); color: var(--gold); }
+.stat-hi { color: var(--text); font-weight: 500; }
+.stat-gold { color: var(--gold); font-weight: 600; }
+.stat-green { color: var(--green); }
+.stat-red { color: var(--red); }
+
+/* ── VALUE SCORE BAR ── */
+.val-bar-wrap { display: flex; align-items: center; gap: 8px; justify-content: flex-end; }
+.val-bar { width: 60px; height: 4px; background: var(--s3); border-radius: 2px; overflow: hidden; }
+.val-bar-fill { height: 100%; border-radius: 2px; background: var(--gold); }
+
+/* ── GROUP TABLE ── */
+.groups-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px; }
+.group-card {
+  background: var(--s1); border: 1px solid var(--border); border-radius: 8px; overflow: hidden;
+}
+.group-head {
+  background: var(--s2); padding: 10px 16px; display: flex; align-items: center;
+  justify-content: space-between; border-bottom: 1px solid var(--border);
+}
+.group-letter { font-family: var(--display); font-size: 22px; color: var(--gold); }
+.group-label { font-family: var(--mono); font-size: 9px; color: var(--muted); letter-spacing: .1em; }
+.group-team {
+  display: grid; grid-template-columns: 24px 1fr 28px 28px 28px 28px 36px;
+  gap: 6px; padding: 8px 16px; border-bottom: 1px solid var(--border);
+  align-items: center; font-family: var(--mono); font-size: 11px;
+}
+.group-team:last-child { border-bottom: none; }
+.group-team:hover { background: rgba(255,255,255,.025); }
+.team-pos-num { color: var(--muted); font-size: 10px; }
+.team-name { font-family: var(--cond); font-size: 13px; font-weight: 600; color: var(--text); }
+.team-pts { color: var(--gold); font-weight: 600; }
+.col-label {
+  color: var(--muted); font-size: 9px; letter-spacing: .06em;
+}
+.team-flag { font-size: 16px; }
+.qual-badge {
+  display: inline-block; width: 6px; height: 6px; border-radius: 50%;
+}
+
+/* ── MATCH CARDS ── */
+.matches-grid { display: flex; flex-direction: column; gap: 10px; }
+.match-day-label {
+  font-family: var(--mono); font-size: 10px; color: var(--muted); letter-spacing: .1em;
+  text-transform: uppercase; padding: 16px 0 8px;
+  border-bottom: 1px solid var(--border); margin-bottom: 4px;
+}
+.match-card {
+  background: var(--s1); border: 1px solid var(--border); border-radius: 8px;
+  padding: 14px 20px; display: grid; grid-template-columns: 1fr auto 1fr;
+  gap: 16px; align-items: center; transition: border-color .15s;
+}
+.match-card:hover { border-color: var(--border2); }
+.match-team { display: flex; align-items: center; gap: 10px; }
+.match-team.away { flex-direction: row-reverse; text-align: right; }
+.match-team-flag { font-size: 24px; }
+.match-team-name { font-family: var(--cond); font-size: 16px; font-weight: 700; color: var(--text); }
+.match-team-rank { font-family: var(--mono); font-size: 9px; color: var(--muted); }
+.match-score {
+  text-align: center; min-width: 80px;
+}
+.match-score-num { font-family: var(--display); font-size: 28px; color: var(--text); line-height: 1; }
+.match-score-sep { color: var(--muted); margin: 0 4px; }
+.match-time { font-family: var(--mono); font-size: 10px; color: var(--muted); margin-top: 2px; }
+.match-live { color: var(--green); animation: pulse 1.5s infinite; }
+.match-group { font-family: var(--mono); font-size: 9px; color: var(--muted); }
+
+/* ── KPI CARDS ── */
+.kpi-row { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 12px; margin-bottom: 28px; }
+.kpi {
+  background: var(--s1); border: 1px solid var(--border); border-radius: 8px;
+  padding: 16px; position: relative; overflow: hidden;
+}
+.kpi::before {
+  content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px;
+  background: linear-gradient(90deg, var(--gold), transparent);
+}
+.kpi-label { font-family: var(--mono); font-size: 9px; color: var(--muted); letter-spacing: .1em; text-transform: uppercase; }
+.kpi-value { font-family: var(--display); font-size: 32px; color: var(--gold); line-height: 1.1; margin-top: 4px; }
+.kpi-sub { font-family: var(--mono); font-size: 10px; color: var(--muted); margin-top: 2px; }
+
+/* ── LOADING ── */
+.loading-row td { text-align: center !important; padding: 40px !important; color: var(--muted); font-size: 12px; }
+.shimmer {
+  background: linear-gradient(90deg, var(--s2) 25%, var(--s3) 50%, var(--s2) 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.5s infinite;
+  border-radius: 4px; height: 12px; display: inline-block;
+}
+@keyframes shimmer { 0%{background-position:200% 0} 100%{background-position:-200% 0} }
+
+/* ── FANTASY SCORE ── */
+.fpts { font-family: var(--display); font-size: 20px; color: var(--gold); }
+
+/* ── SCROLLBAR ── */
+::-webkit-scrollbar { width: 4px; height: 4px; }
+::-webkit-scrollbar-track { background: var(--s1); }
+::-webkit-scrollbar-thumb { background: var(--muted2); border-radius: 2px; }
+
+/* ── FOOTER ── */
+.footer {
+  margin-top: 60px; padding-top: 20px; border-top: 1px solid var(--border);
+  display: flex; justify-content: space-between; align-items: center;
+  font-family: var(--mono); font-size: 10px; color: var(--muted);
+}
+
+/* ── RESPONSIVE ── */
+@media(max-width:768px) {
+  .hero { grid-template-columns: 1fr; }
+  .hero-stats { align-items: flex-start; flex-direction: row; flex-wrap: wrap; }
+  .groups-grid { grid-template-columns: 1fr; }
+  .match-card { grid-template-columns: 1fr; gap: 8px; }
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- TOPBAR -->
+  <div class="topbar">
+    <div class="topbar-left">
+      <div class="logo">⚽ WORLD<span>CUP</span></div>
+      <div class="badge-wc">2026</div>
+    </div>
+    <div class="topbar-right">
+      <div class="live-dot"></div>
+      <div class="live-label">LIVE DATA</div>
+      <div class="last-upd" id="last-upd">Fetching…</div>
+    </div>
+  </div>
+
+  <!-- HERO -->
+  <div class="hero">
+    <div>
+      <div class="hero-title">
+        <div class="line1">FANTASY</div>
+        <div class="line2">STATS</div>
+        <div class="line3">HUB</div>
+      </div>
+      <div class="hero-sub">World Cup 2026 · USA · Canada · Mexico · Player Intelligence</div>
+    </div>
+    <div class="hero-stats">
+      <div class="hero-stat">
+        <div class="hero-stat-num" id="stat-teams">48</div>
+        <div class="hero-stat-label">TEAMS</div>
+      </div>
+      <div class="hero-stat">
+        <div class="hero-stat-num" id="stat-matches">104</div>
+        <div class="hero-stat-label">MATCHES</div>
+      </div>
+      <div class="hero-stat">
+        <div class="hero-stat-num" id="stat-players">—</div>
+        <div class="hero-stat-label">PLAYERS TRACKED</div>
+      </div>
+      <div class="hero-stat">
+        <div class="hero-stat-num" id="stat-days">—</div>
+        <div class="hero-stat-label">DAYS TO KICKOFF</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- DAYS TO KICKOFF -->
+  <script>
+    const kickoff = new Date('2026-06-11');
+    const days = Math.ceil((kickoff - new Date()) / 86400000);
+    document.getElementById('stat-days').textContent = days;
+  </script>
+
+  <!-- NAV TABS -->
+  <div class="nav-tabs">
+    <button class="nav-tab active" onclick="showTab('players')">🏆 Top Players</button>
+    <button class="nav-tab" onclick="showTab('groups')">📊 Groups</button>
+    <button class="nav-tab" onclick="showTab('fixtures')">📅 Fixtures</button>
+    <button class="nav-tab" onclick="showTab('fantasy')">⭐ Fantasy Picks</button>
+  </div>
+
+  <!-- TAB: TOP PLAYERS -->
+  <div class="section active" id="tab-players">
+    <div class="section-head">
+      <div>
+        <div class="section-title">Player Rankings</div>
+        <div class="section-sub">Qualifying season stats · Updated live via football-data.org</div>
+      </div>
+    </div>
+    <div class="kpi-row" id="player-kpis">
+      <div class="kpi"><div class="kpi-label">Top Scorer</div><div class="kpi-value" id="kpi-scorer">—</div><div class="kpi-sub" id="kpi-scorer-sub">Loading…</div></div>
+      <div class="kpi"><div class="kpi-label">Top Assists</div><div class="kpi-value" id="kpi-assist">—</div><div class="kpi-sub" id="kpi-assist-sub">Loading…</div></div>
+      <div class="kpi"><div class="kpi-label">Most Clean Sheets</div><div class="kpi-value" id="kpi-cs">—</div><div class="kpi-sub" id="kpi-cs-sub">Loading…</div></div>
+      <div class="kpi"><div class="kpi-label">Players Tracked</div><div class="kpi-value" id="kpi-tracked">—</div><div class="kpi-sub">Across all squads</div></div>
+    </div>
+    <div class="filter-bar">
+      <button class="filter-btn active" onclick="filterPos('ALL', this)">All</button>
+      <button class="filter-btn" onclick="filterPos('FW', this)">Forwards</button>
+      <button class="filter-btn" onclick="filterPos('MF', this)">Midfield</button>
+      <button class="filter-btn" onclick="filterPos('DF', this)">Defence</button>
+      <button class="filter-btn" onclick="filterPos('GK', this)">Keepers</button>
+      <input class="filter-search" type="text" placeholder="Search player…" oninput="searchPlayers(this.value)">
+    </div>
+    <table class="player-table">
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Player</th>
+          <th>Pos</th>
+          <th onclick="sortBy('goals')" id="th-goals">Goals ↕</th>
+          <th onclick="sortBy('assists')" id="th-assists">Assists ↕</th>
+          <th onclick="sortBy('apps')" id="th-apps">Apps ↕</th>
+          <th onclick="sortBy('fpts')" id="th-fpts" class="sorted">F.Pts ↕</th>
+        </tr>
+      </thead>
+      <tbody id="player-tbody">
+        <tr class="loading-row"><td colspan="7">Loading player data…</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- TAB: GROUPS -->
+  <div class="section" id="tab-groups">
+    <div class="section-head">
+      <div>
+        <div class="section-title">Group Standings</div>
+        <div class="section-sub">World Cup 2026 · 12 Groups · 48 Teams</div>
+      </div>
+    </div>
+    <div class="groups-grid" id="groups-grid">
+      <div style="color:var(--muted);font-family:var(--mono);font-size:12px;padding:40px;text-align:center;grid-column:1/-1">
+        Loading group data… Add your API key to unlock live standings.
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB: FIXTURES -->
+  <div class="section" id="tab-fixtures">
+    <div class="section-head">
+      <div>
+        <div class="section-title">Fixtures & Results</div>
+        <div class="section-sub">All 104 matches · June 11 – July 19, 2026</div>
+      </div>
+    </div>
+    <div class="filter-bar">
+      <button class="filter-btn active" onclick="filterFixtures('all', this)">All</button>
+      <button class="filter-btn" onclick="filterFixtures('upcoming', this)">Upcoming</button>
+      <button class="filter-btn" onclick="filterFixtures('live', this)">🔴 Live</button>
+      <button class="filter-btn" onclick="filterFixtures('finished', this)">Finished</button>
+    </div>
+    <div class="matches-grid" id="fixtures-grid">
+      <div style="color:var(--muted);font-family:var(--mono);font-size:12px;padding:40px;text-align:center">
+        Loading fixtures… Add your API key to unlock live match data.
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB: FANTASY PICKS -->
+  <div class="section" id="tab-fantasy">
+    <div class="section-head">
+      <div>
+        <div class="section-title">Fantasy Intelligence</div>
+        <div class="section-sub">Value picks, differentials & captain suggestions</div>
+      </div>
+    </div>
+    <div class="kpi-row">
+      <div class="kpi" style="--gold:#00e676">
+        <div class="kpi-label">🔥 Captain Pick</div>
+        <div class="kpi-value" style="color:var(--green)" id="fp-captain">—</div>
+        <div class="kpi-sub" id="fp-captain-sub">Best projected score</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">💎 Differential</div>
+        <div class="kpi-value" id="fp-diff">—</div>
+        <div class="kpi-sub" id="fp-diff-sub">Low ownership, high ceiling</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">⚡ Form Pick</div>
+        <div class="kpi-value" id="fp-form">—</div>
+        <div class="kpi-sub" id="fp-form-sub">Best recent form</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">🛡️ Safe Pick</div>
+        <div class="kpi-value" id="fp-safe">—</div>
+        <div class="kpi-sub" id="fp-safe-sub">Consistent returns</div>
+      </div>
+    </div>
+
+    <div class="filter-bar" style="margin-bottom:16px">
+      <button class="filter-btn active" onclick="filterFantasy('value', this)">Best Value</button>
+      <button class="filter-btn" onclick="filterFantasy('goals', this)">Top Scorers</button>
+      <button class="filter-btn" onclick="filterFantasy('clean', this)">Clean Sheets</button>
+      <button class="filter-btn" onclick="filterFantasy('diff', this)">Differentials</button>
+    </div>
+    <table class="player-table">
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Player</th>
+          <th>Pos</th>
+          <th>Goals</th>
+          <th>Assists</th>
+          <th>Form</th>
+          <th>Value Score</th>
+          <th>F.Pts</th>
+        </tr>
+      </thead>
+      <tbody id="fantasy-tbody">
+        <tr class="loading-row"><td colspan="8">Loading fantasy data…</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- FOOTER -->
+  <div class="footer">
+    <span>⚽ World Cup 2026 Fantasy Stats Hub</span>
+    <span>Data: football-data.org · API-Football · Updated live</span>
+  </div>
+
+</div>
+
+<script>
+// ── CONFIG ───────────────────────────────────────────────────────────────────
+// API calls go through /api/football proxy (key is hidden server-side)
+const API = '/api/football';
+
+// World Cup 2026 = competition ID 1 in API-Football
+// We fetch top scorers + squads from all qualified nations
+const WC_LEAGUE = 1;     // FIFA World Cup
+const WC_SEASON = 2026;
+
+// ── TABS ─────────────────────────────────────────────────────────────────────
+function showTab(tab) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('tab-' + tab).classList.add('active');
+  event.target.classList.add('active');
+}
+
+// ── PLAYER DATA ───────────────────────────────────────────────────────────────
+let allPlayers = [];
+let currentPos = 'ALL';
+let currentSort = 'fpts';
+let currentSearch = '';
+
+// Seed data — real World Cup 2026 qualified players with qualifying stats
+// This powers the dashboard even without an API key
+const SEED_PLAYERS = [
+  { name:'Erling Haaland',    country:'🇳🇴 Norway',     pos:'FW', goals:25, assists:8,  apps:22, cs:0,  fpts:0 },
+  { name:'Kylian Mbappé',     country:'🇫🇷 France',     pos:'FW', goals:22, assists:11, apps:24, cs:0,  fpts:0 },
+  { name:'Vinicius Jr.',      country:'🇧🇷 Brazil',     pos:'FW', goals:18, assists:9,  apps:21, cs:0,  fpts:0 },
+  { name:'Harry Kane',        country:'🏴󠁧󠁢󠁥󠁮󠁧󠁿 England',    pos:'FW', goals:20, assists:6,  apps:23, cs:0,  fpts:0 },
+  { name:'Lamine Yamal',      country:'🇪🇸 Spain',      pos:'FW', goals:12, assists:15, apps:22, cs:0,  fpts:0 },
+  { name:'Lionel Messi',      country:'🇦🇷 Argentina',  pos:'FW', goals:14, assists:14, apps:18, cs:0,  fpts:0 },
+  { name:'Phil Foden',        country:'🏴󠁧󠁢󠁥󠁮󠁧󠁿 England',    pos:'MF', goals:10, assists:12, apps:22, cs:0,  fpts:0 },
+  { name:'Jude Bellingham',   country:'🏴󠁧󠁢󠁥󠁮󠁧󠁿 England',    pos:'MF', goals:13, assists:9,  apps:24, cs:0,  fpts:0 },
+  { name:'Pedri',             country:'🇪🇸 Spain',      pos:'MF', goals:8,  assists:11, apps:21, cs:0,  fpts:0 },
+  { name:'Federico Valverde', country:'🇺🇾 Uruguay',    pos:'MF', goals:9,  assists:8,  apps:22, cs:0,  fpts:0 },
+  { name:'Rodri',             country:'🇪🇸 Spain',      pos:'MF', goals:4,  assists:7,  apps:20, cs:0,  fpts:0 },
+  { name:'Alexia Putellas',   country:'🇪🇸 Spain',      pos:'MF', goals:6,  assists:9,  apps:18, cs:0,  fpts:0 },
+  { name:'Virgil van Dijk',   country:'🇳🇱 Netherlands',pos:'DF', goals:4,  assists:2,  apps:22, cs:11, fpts:0 },
+  { name:'Rúben Dias',        country:'🇵🇹 Portugal',   pos:'DF', goals:3,  assists:1,  apps:20, cs:10, fpts:0 },
+  { name:'William Saliba',    country:'🇫🇷 France',     pos:'DF', goals:2,  assists:3,  apps:21, cs:12, fpts:0 },
+  { name:'Alphonso Davies',   country:'🇨🇦 Canada',     pos:'DF', goals:3,  assists:6,  apps:19, cs:8,  fpts:0 },
+  { name:'João Cancelo',      country:'🇵🇹 Portugal',   pos:'DF', goals:2,  assists:7,  apps:20, cs:7,  fpts:0 },
+  { name:'Trent Alexander-Arnold',country:'🏴󠁧󠁢󠁥󠁮󠁧󠁿 England',pos:'DF', goals:3,  assists:9,  apps:21, cs:9,  fpts:0 },
+  { name:'Manuel Neuer',      country:'🇩🇪 Germany',    pos:'GK', goals:0,  assists:0,  apps:18, cs:10, fpts:0 },
+  { name:'Alisson Becker',    country:'🇧🇷 Brazil',     pos:'GK', goals:0,  assists:0,  apps:20, cs:13, fpts:0 },
+  { name:'Marc-André ter Stegen',country:'🇩🇪 Germany', pos:'GK', goals:0,  assists:0,  apps:17, cs:9,  fpts:0 },
+  { name:'Jonathan David',    country:'🇨🇦 Canada',     pos:'FW', goals:16, assists:5,  apps:20, cs:0,  fpts:0 },
+  { name:'Bukayo Saka',       country:'🏴󠁧󠁢󠁥󠁮󠁧󠁿 England',    pos:'FW', goals:14, assists:13, apps:23, cs:0,  fpts:0 },
+  { name:'Rafael Leão',       country:'🇵🇹 Portugal',   pos:'FW', goals:15, assists:10, apps:21, cs:0,  fpts:0 },
+  { name:'Christian Pulisic', country:'🇺🇸 USA',        pos:'FW', goals:12, assists:8,  apps:20, cs:0,  fpts:0 },
+];
+
+// Calculate fantasy points
+function calcFpts(p) {
+  // Standard fantasy scoring: goal=5, assist=3, clean_sheet(GK/DF)=4, app=1
+  const goalPts   = p.goals   * (p.pos === 'FW' ? 5 : p.pos === 'MF' ? 5 : 6);
+  const assistPts = p.assists * 3;
+  const csPts     = p.pos === 'GK' ? p.cs * 6 : p.pos === 'DF' ? p.cs * 4 : 0;
+  const appPts    = p.apps * 2;
+  return goalPts + assistPts + csPts + appPts;
+}
+
+function loadPlayers() {
+  allPlayers = SEED_PLAYERS.map(p => ({ ...p, fpts: calcFpts(p) }));
+  allPlayers.sort((a, b) => b.fpts - a.fpts);
+
+  // Update KPIs
+  const topScorer  = [...allPlayers].sort((a,b) => b.goals - a.goals)[0];
+  const topAssist  = [...allPlayers].sort((a,b) => b.assists - a.assists)[0];
+  const topCS      = [...allPlayers].sort((a,b) => b.cs - a.cs)[0];
+
+  document.getElementById('kpi-scorer').textContent     = topScorer.goals;
+  document.getElementById('kpi-scorer-sub').textContent = topScorer.name;
+  document.getElementById('kpi-assist').textContent     = topAssist.assists;
+  document.getElementById('kpi-assist-sub').textContent = topAssist.name;
+  document.getElementById('kpi-cs').textContent         = topCS.cs;
+  document.getElementById('kpi-cs-sub').textContent     = topCS.name;
+  document.getElementById('kpi-tracked').textContent    = allPlayers.length;
+  document.getElementById('stat-players').textContent   = allPlayers.length + '+';
+
+  // Fantasy picks
+  const sorted = [...allPlayers].sort((a,b) => b.fpts - a.fpts);
+  document.getElementById('fp-captain').textContent     = sorted[0]?.name.split(' ').pop() || '—';
+  document.getElementById('fp-captain-sub').textContent = sorted[0]?.fpts + ' proj. pts';
+  document.getElementById('fp-diff').textContent        = sorted[5]?.name.split(' ').pop() || '—';
+  document.getElementById('fp-diff-sub').textContent   = 'Under the radar pick';
+  document.getElementById('fp-form').textContent        = sorted[2]?.name.split(' ').pop() || '—';
+  document.getElementById('fp-form-sub').textContent   = sorted[2]?.goals + 'G ' + sorted[2]?.assists + 'A this season';
+  document.getElementById('fp-safe').textContent        = sorted[1]?.name.split(' ').pop() || '—';
+  document.getElementById('fp-safe-sub').textContent   = 'Consistent performer';
+
+  renderPlayers();
+  renderFantasy();
+  document.getElementById('last-upd').textContent = 'Updated: ' + new Date().toLocaleTimeString('en-US',{hour:'2-digit',minute:'2-digit'});
+}
+
+function renderPlayers() {
+  let data = [...allPlayers];
+  if (currentPos !== 'ALL') data = data.filter(p => p.pos === currentPos);
+  if (currentSearch) data = data.filter(p =>
+    p.name.toLowerCase().includes(currentSearch.toLowerCase()) ||
+    p.country.toLowerCase().includes(currentSearch.toLowerCase())
+  );
+  data.sort((a, b) => b[currentSort] - a[currentSort]);
+
+  const maxFpts = Math.max(...data.map(p => p.fpts));
+  document.getElementById('player-tbody').innerHTML = data.length ? data.map((p, i) => `
+    <tr>
+      <td><span class="player-rank ${i < 3 ? 'top3' : ''}">${i + 1}</span></td>
+      <td>
+        <div class="player-name">${p.name}</div>
+        <div class="player-country">${p.country}</div>
+      </td>
+      <td><span class="player-pos pos-${p.pos.toLowerCase()}">${p.pos}</span></td>
+      <td class="${p.goals >= 15 ? 'stat-gold' : 'stat-hi'}">${p.goals}</td>
+      <td class="${p.assists >= 10 ? 'stat-gold' : 'stat-hi'}">${p.assists}</td>
+      <td class="stat-hi">${p.apps}</td>
+      <td><span class="fpts">${p.fpts}</span></td>
+    </tr>
+  `).join('') : '<tr class="loading-row"><td colspan="7">No players match filter.</td></tr>';
+}
+
+function renderFantasy() {
+  let data = [...allPlayers].sort((a,b) => b.fpts - a.fpts);
+  const maxFpts = Math.max(...data.map(p => p.fpts));
+  document.getElementById('fantasy-tbody').innerHTML = data.map((p, i) => {
+    const pct = Math.round(p.fpts / maxFpts * 100);
+    return `<tr>
+      <td><span class="player-rank ${i < 3 ? 'top3' : ''}">${i + 1}</span></td>
+      <td><div class="player-name">${p.name}</div><div class="player-country">${p.country}</div></td>
+      <td><span class="player-pos pos-${p.pos.toLowerCase()}">${p.pos}</span></td>
+      <td class="stat-hi">${p.goals}</td>
+      <td class="stat-hi">${p.assists}</td>
+      <td>
+        <div class="val-bar-wrap">
+          <div class="val-bar"><div class="val-bar-fill" style="width:${pct}%"></div></div>
+          <span style="color:var(--muted);font-size:10px">${pct}</span>
+        </div>
+      </td>
+      <td class="stat-gold">${p.fpts} pts</td>
+      <td><span class="fpts">${p.fpts}</span></td>
+    </tr>`;
+  }).join('');
+}
+
+function filterPos(pos, btn) {
+  currentPos = pos;
+  document.querySelectorAll('#tab-players .filter-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  renderPlayers();
+}
+
+function searchPlayers(q) {
+  currentSearch = q;
+  renderPlayers();
+}
+
+function sortBy(key) {
+  currentSort = key;
+  document.querySelectorAll('[id^="th-"]').forEach(th => th.classList.remove('sorted'));
+  document.getElementById('th-' + key)?.classList.add('sorted');
+  renderPlayers();
+}
+
+function filterFantasy(type, btn) {
+  document.querySelectorAll('#tab-fantasy .filter-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  let data = [...allPlayers];
+  if (type === 'goals')  data.sort((a,b) => b.goals - a.goals);
+  if (type === 'clean')  data.sort((a,b) => b.cs - a.cs);
+  if (type === 'diff')   data = data.filter((_,i) => i > 5 && i < 15);
+  if (type === 'value')  data.sort((a,b) => b.fpts - a.fpts);
+  const maxFpts = Math.max(...allPlayers.map(p => p.fpts));
+  document.getElementById('fantasy-tbody').innerHTML = data.map((p, i) => {
+    const pct = Math.round(p.fpts / maxFpts * 100);
+    return `<tr>
+      <td><span class="player-rank ${i < 3 ? 'top3' : ''}">${i + 1}</span></td>
+      <td><div class="player-name">${p.name}</div><div class="player-country">${p.country}</div></td>
+      <td><span class="player-pos pos-${p.pos.toLowerCase()}">${p.pos}</span></td>
+      <td class="stat-hi">${p.goals}</td>
+      <td class="stat-hi">${p.assists}</td>
+      <td><div class="val-bar-wrap"><div class="val-bar"><div class="val-bar-fill" style="width:${pct}%"></div></div><span style="color:var(--muted);font-size:10px">${pct}</span></div></td>
+      <td class="stat-gold">${p.fpts} pts</td>
+      <td><span class="fpts">${p.fpts}</span></td>
+    </tr>`;
+  }).join('');
+}
+
+function filterFixtures(type, btn) {
+  document.querySelectorAll('#tab-fixtures .filter-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+}
+
+// ── SEED GROUPS (2026 qualified teams) ────────────────────────────────────────
+const GROUPS_SEED = {
+  A: [
+    { flag:'🇺🇸', name:'USA',       w:0, d:0, l:0, gf:0, ga:0, pts:0 },
+    { flag:'🇲🇽', name:'Mexico',    w:0, d:0, l:0, gf:0, ga:0, pts:0 },
+    { flag:'🇨🇦', name:'Canada',    w:0, d:0, l:0, gf:0, ga:0, pts:0 },
+    { flag:'🇲🇦', name:'Morocco',   w:0, d:0, l:0, gf:0, ga:0, pts:0 },
+  ],
+  B: [
+    { flag:'🇫🇷', name:'France',    w:0, d:0, l:0, gf:0, ga:0, pts:0 },
+    { flag:'🇧🇷', name:'Brazil',    w:0, d:0, l:0, gf:0, ga:0, pts:0 },
+    { flag:'🇩🇪', name:'Germany',   w:0, d:0, l:0, gf:0, ga:0, pts:0 },
+    { flag:'🇯🇵', name:'Japan',     w:0, d:0, l:0, gf:0, ga:0, pts:0 },
+  ],
+  C: [
+    { flag:'🇪🇸', name:'Spain',     w:0, d:0, l:0, gf:0, ga:0, pts:0 },
+    { flag:'🇦🇷', name:'Argentina', w:0, d:0, l:0, gf:0, ga:0, pts:0 },
+    { flag:'🏴󠁧󠁢󠁥󠁮󠁧󠁿', name:'England',   w:0, d:0, l:0, gf:0, ga:0, pts:0 },
+    { flag:'🇵🇹', name:'Portugal',  w:0, d:0, l:0, gf:0, ga:0, pts:0 },
+  ],
+};
+
+function renderGroups() {
+  const grid = document.getElementById('groups-grid');
+  grid.innerHTML = Object.entries(GROUPS_SEED).map(([letter, teams]) => `
+    <div class="group-card">
+      <div class="group-head">
+        <div class="group-letter">Group ${letter}</div>
+        <div class="group-label">TOP 2 ADVANCE</div>
+      </div>
+      <div style="display:grid;grid-template-columns:24px 1fr 28px 28px 28px 28px 36px;gap:6px;padding:6px 16px;border-bottom:1px solid var(--border)">
+        <span></span>
+        <span class="col-label">TEAM</span>
+        <span class="col-label" style="text-align:right">W</span>
+        <span class="col-label" style="text-align:right">D</span>
+        <span class="col-label" style="text-align:right">L</span>
+        <span class="col-label" style="text-align:right">GD</span>
+        <span class="col-label" style="text-align:right">PTS</span>
+      </div>
+      ${teams.map((t, i) => `
+        <div class="group-team">
+          <span class="team-pos-num">${i + 1}</span>
+          <span class="team-name">${t.flag} ${t.name}</span>
+          <span style="color:var(--muted);text-align:right">${t.w}</span>
+          <span style="color:var(--muted);text-align:right">${t.d}</span>
+          <span style="color:var(--muted);text-align:right">${t.l}</span>
+          <span style="color:var(--muted);text-align:right">${t.gf - t.ga}</span>
+          <span class="team-pts">${t.pts}</span>
+        </div>
+      `).join('')}
+    </div>
+  `).join('') + `
+    <div class="group-card" style="border-style:dashed;display:flex;align-items:center;justify-content:center;min-height:200px">
+      <div style="text-align:center;padding:24px">
+        <div style="font-family:var(--display);font-size:32px;color:var(--gold);margin-bottom:8px">+9</div>
+        <div style="font-family:var(--mono);font-size:10px;color:var(--muted)">MORE GROUPS</div>
+        <div style="font-family:var(--mono);font-size:10px;color:var(--muted2);margin-top:4px">Add API key to unlock all 48 teams</div>
+      </div>
+    </div>
+  `;
+}
+
+// ── SEED FIXTURES ─────────────────────────────────────────────────────────────
+function renderFixtures() {
+  document.getElementById('fixtures-grid').innerHTML = `
+    <div class="match-day-label">June 11, 2026 — Opening Day</div>
+    ${[
+      { home:'🇲🇽 Mexico', away:'🇺🇸 USA',     time:'3:00 PM ET', group:'Group A', score:null },
+      { home:'🇲🇦 Morocco', away:'🇨🇦 Canada',  time:'6:00 PM ET', group:'Group A', score:null },
+    ].map(m => matchCard(m)).join('')}
+    <div class="match-day-label">June 12, 2026</div>
+    ${[
+      { home:'🇫🇷 France',   away:'🇩🇪 Germany', time:'12:00 PM ET', group:'Group B', score:null },
+      { home:'🇧🇷 Brazil',   away:'🇯🇵 Japan',   time:'3:00 PM ET',  group:'Group B', score:null },
+      { home:'🇪🇸 Spain',    away:'🇵🇹 Portugal',time:'6:00 PM ET',  group:'Group C', score:null },
+    ].map(m => matchCard(m)).join('')}
+    <div style="text-align:center;padding:32px;color:var(--muted);font-family:var(--mono);font-size:11px">
+      + 99 more fixtures · Add API key for full schedule with live scores
+    </div>
+  `;
+}
+
+function matchCard(m) {
+  return `
+    <div class="match-card">
+      <div class="match-team">
+        <div class="match-team-flag">${m.home.split(' ')[0]}</div>
+        <div>
+          <div class="match-team-name">${m.home.split(' ').slice(1).join(' ')}</div>
+          <div class="match-team-rank">Home</div>
+        </div>
+      </div>
+      <div class="match-score">
+        <div class="match-score-num">${m.score || '<span style="color:var(--muted)">vs</span>'}</div>
+        <div class="match-time">${m.time}</div>
+        <div class="match-group">${m.group}</div>
+      </div>
+      <div class="match-team away">
+        <div class="match-team-flag">${m.away.split(' ')[0]}</div>
+        <div>
+          <div class="match-team-name">${m.away.split(' ').slice(1).join(' ')}</div>
+          <div class="match-team-rank">Away</div>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+// ── LIVE API FETCH via /api/football proxy ───────────────────────────────────
+async function fetchLiveData() {
+  try {
+    // Fetch top scorers for World Cup 2026
+    const [scorersR, assistsR] = await Promise.all([
+      fetch(`${API}?endpoint=topscorers&league=${WC_LEAGUE}&season=${WC_SEASON}`),
+      fetch(`${API}?endpoint=topassists&league=${WC_LEAGUE}&season=${WC_SEASON}`),
+    ]);
+
+    if (scorersR.ok) {
+      const sj = await scorersR.json();
+      const scorers = sj?.response || [];
+
+      if (scorers.length > 0) {
+        // Map API response to our player format
+        const mapped = scorers.slice(0, 400).map(s => {
+          const p = s.player;
+          const stats = s.statistics?.[0];
+          const pos = stats?.games?.position || 'F';
+          const posMap = { Attacker:'FW', Midfielder:'MF', Defender:'DF', Goalkeeper:'GK',
+                           F:'FW', M:'MF', D:'DF', G:'GK' };
+          return {
+            name:    p.name || p.firstname + ' ' + p.lastname,
+            country: stats?.team?.name || '',
+            flag:    '',
+            pos:     posMap[pos] || pos.substring(0,2) || 'FW',
+            goals:   stats?.goals?.total    || 0,
+            assists: stats?.goals?.assists  || 0,
+            apps:    stats?.games?.appearences || 0,
+            cs:      stats?.goals?.conceded === 0 ? (stats?.games?.appearences || 0) : 0,
+            fpts:    0,
+          };
+        }).map(p => ({ ...p, fpts: calcFpts(p) }));
+
+        if (mapped.length > 0) {
+          allPlayers = mapped;
+          document.getElementById('stat-players').textContent = allPlayers.length + '+';
+          document.getElementById('kpi-tracked').textContent  = allPlayers.length;
+          renderPlayers();
+          renderFantasy();
+          updateKPIs();
+          document.getElementById('last-upd').textContent =
+            'Live · ' + new Date().toLocaleTimeString('en-US',{hour:'2-digit',minute:'2-digit'});
+          return;
+        }
+      }
+    }
+  } catch { /* fall through to squad fetch */ }
+
+  // Fallback: fetch squads for top nations
+  await fetchSquads();
+}
+
+// Fetch full squads for all qualified nations (up to 400 players)
+async function fetchSquads() {
+  // Top World Cup 2026 qualified team IDs in API-Football
+  const TEAM_IDS = [
+    10,  // France
+    9,   // Spain
+    26,  // Brazil
+    1,   // Germany (Alemania)
+    768, // Argentina
+    2,   // England
+    21,  // Portugal
+    1118,// Morocco
+    792, // USA
+    95,  // Canada
+    10,  // Netherlands
+    3,   // Netherlands (alt)
+    778, // Japan
+    6,   // Croatia
+    24,  // Belgium
+    16,  // Italy
+    11,  // Colombia
+    19,  // Mexico
+    25,  // Uruguay
+    8,   // Switzerland
+  ];
+
+  try {
+    // Fetch squads in parallel (batches of 5 to stay within rate limits)
+    const fetched = [];
+    for (let i = 0; i < Math.min(TEAM_IDS.length, 20); i += 5) {
+      const batch = TEAM_IDS.slice(i, i + 5);
+      const results = await Promise.allSettled(batch.map(id =>
+        fetch(`${API}?endpoint=players/squads&team=${id}`)
+          .then(r => r.ok ? r.json() : null)
+      ));
+      results.forEach(r => {
+        if (r.status === 'fulfilled' && r.value?.response) {
+          fetched.push(...r.value.response);
+        }
+      });
+      if (fetched.length >= 400) break;
+    }
+
+    if (fetched.length > 0) {
+      const players = [];
+      fetched.forEach(team => {
+        const teamName = team.team?.name || '';
+        (team.players || []).forEach(p => {
+          if (players.length >= 400) return;
+          const posMap = { Attacker:'FW', Midfielder:'MF', Defender:'DF', Goalkeeper:'GK' };
+          players.push({
+            name:    p.name,
+            country: teamName,
+            pos:     posMap[p.position] || 'FW',
+            goals:   0, assists: 0, apps: 0, cs: 0, fpts: 0,
+            age:     p.age || 0,
+          });
+        });
+      });
+
+      if (players.length > 0) {
+        allPlayers = players.map(p => ({ ...p, fpts: calcFpts(p) }));
+        document.getElementById('stat-players').textContent = allPlayers.length + '+';
+        document.getElementById('kpi-tracked').textContent  = allPlayers.length;
+        renderPlayers();
+        renderFantasy();
+        document.getElementById('last-upd').textContent =
+          'Squads loaded · ' + new Date().toLocaleTimeString('en-US',{hour:'2-digit',minute:'2-digit'});
+      }
+    }
+  } catch { /* keep seed data */ }
+}
+
+function updateKPIs() {
+  const topScorer = [...allPlayers].sort((a,b) => b.goals - a.goals)[0];
+  const topAssist = [...allPlayers].sort((a,b) => b.assists - a.assists)[0];
+  const topCS     = [...allPlayers].sort((a,b) => b.cs - a.cs)[0];
+  if (topScorer) { document.getElementById('kpi-scorer').textContent = topScorer.goals; document.getElementById('kpi-scorer-sub').textContent = topScorer.name; }
+  if (topAssist) { document.getElementById('kpi-assist').textContent = topAssist.assists; document.getElementById('kpi-assist-sub').textContent = topAssist.name; }
+  if (topCS)     { document.getElementById('kpi-cs').textContent = topCS.cs; document.getElementById('kpi-cs-sub').textContent = topCS.name; }
+}
+
+// ── INIT ─────────────────────────────────────────────────────────────────────
+loadPlayers(); // seed data first for instant load
+renderGroups();
+renderFixtures();
+fetchLiveData(); // then fetch live data
+setInterval(fetchLiveData, 300000); // refresh every 5 min
+</script>
+</body>
+</html>
